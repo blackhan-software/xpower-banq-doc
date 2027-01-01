@@ -3,7 +3,9 @@
 Proxies an Anthropic-compatible Messages API for the "Ask AI" widget on
 [www.xpowerbanq.com](https://www.xpowerbanq.com). Holds the API key as a Worker
 secret, embeds the docs corpus in the system prompt with prompt-cache markers,
-and rate-limits per IP.
+and rate-limits per IP. The limiter fails closed: if the KV binding is missing
+or KV reads/writes fail, `/chat` returns `503 rate_limit_unavailable` instead of
+calling the upstream API without a limit.
 
 The upstream is selected by the `API_PROVIDER` var in `wrangler.toml`:
 `"anthropic"` (default) routes to `api.anthropic.com` and uses the
@@ -88,15 +90,24 @@ the new value, then revoke the old one in the DeepSeek console.
 
 ### Provision Worker resources
 
-Provision the KV namespace once, then store whichever provider key(s) you plan
-to use as Worker secrets (only the one matching `API_PROVIDER` is read at
-request time, so a single secret is enough if you don't intend to switch):
+Provision the KV namespace once and make sure `wrangler.toml` binds it under
+the name `RATELIMIT` (the Worker reads `env.RATELIMIT`). Existing deployments
+should rename the binding and keep the existing namespace ID rather than
+creating a second namespace. Then store whichever provider key(s) you plan to
+use as Worker secrets (only the one matching `API_PROVIDER` is read at request
+time, so a single secret is enough if you don't intend to switch):
 
 ```bash
 npx wrangler kv namespace create RATELIMIT
 echo -n "$ANTHROPIC_API_KEY" | npx wrangler secret put ANTHROPIC_API_KEY
 echo -n "$DEEPSEEK_API_KEY"  | npx wrangler secret put DEEPSEEK_API_KEY
 npx wrangler secret list # verify
+```
+
+After deploying, verify the live Worker has the KV binding:
+
+```bash
+npx wrangler versions view <version-id> # expect env.RATELIMIT
 ```
 
 ### GitHub Actions secrets

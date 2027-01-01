@@ -28,8 +28,9 @@ interface Env {
   MAX_TOKENS: string;
   // Model id (e.g. claude-sonnet-4-6 or deepseek-v4-pro).
   MODEL: string;
-  // KV namespace backing per-IP rate-limit counters; absent in local dev.
-  RATELIMIT?: KVNamespace;
+  // KV namespace backing per-IP rate-limit counters. Required in production;
+  // if missing at runtime, /chat fails closed with 503.
+  RATELIMIT: KVNamespace;
 }
 
 /**
@@ -81,7 +82,9 @@ export default {
       return new Response(null, { status: 204, headers: cors });
     }
     if (url.pathname === '/health') {
-      return new Response(JSON.stringify({ ok: true, model: env.MODEL }), {
+      return new Response(JSON.stringify({
+        ok: true, model: env.MODEL, rate_limit: Boolean(env.RATELIMIT),
+      }), {
         headers: { 'content-type': 'application/json', ...cors },
       });
     }

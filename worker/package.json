@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "node ../scripts/ai-worker-dev/index.mjs",
     "deploy": "wrangler deploy",
+    "test": "node --test test/*.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

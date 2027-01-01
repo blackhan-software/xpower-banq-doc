@@ -24,7 +24,7 @@ ALLOWED_ORIGINS = "https://www.xpowerbanq.com,http://localhost:5174"  # CORS all
 
 # Per-IP rate-limit storage. Create with: `wrangler kv namespace create RATELIMIT`
 [[kv_namespaces]]
-binding = "XPOWERBANQ_RL"                        # env.RATELIMIT inside the Worker
+binding = "RATELIMIT"                            # env.RATELIMIT inside the Worker
 id = "52de5effcaf440459e67de5ab718b712"          # KV namespace ID (account-scoped)
 
 # Regenerate the bundled corpus on deploy; `--if-missing` avoids a watcher loop in dev.
