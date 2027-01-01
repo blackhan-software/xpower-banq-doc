@@ -23,6 +23,7 @@ jobs:
 
       - run: npm install --prefix worker
       - run: node scripts/ai-corpus/index.mjs
+      - run: npm --prefix worker test
       - run: npm --prefix worker run typecheck
       - run: npm --prefix worker run deploy
         env:
