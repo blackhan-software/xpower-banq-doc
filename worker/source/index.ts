@@ -8,6 +8,12 @@
 // layer); see: ../scripts/ai-corpus/index.mjs.
 
 import { rateLimit as rate_limit } from './rate-limit';
+import {
+  read_json_body,
+  validate,
+  type ChatMessage,
+  type PageContext,
+} from './validate';
 
 import ai_corpus from './ai-corpus.md';
 import ai_system from './ai-system.md';
@@ -32,42 +38,6 @@ interface Env {
   // if missing at runtime, /chat fails closed with 503.
   RATELIMIT: KVNamespace;
 }
-
-/**
- * One turn of the chat history sent up by the widget.
- */
-interface ChatMessage {
-  role: 'user' | 'assistant';
-  content: string;
-}
-
-/**
- * Optional page-context hint sent by the widget: the docs URL and title
- * the user is currently viewing. Injected as a non-cached system block
- * so the AI can resolve deictic phrases like "this page" or "here".
- */
-interface PageContext {
-  url: string;
-  title: string;
-}
-
-/**
- * POST /chat body: alternating turns ending on a user turn, plus an
- * optional page-context hint.
- */
-interface ChatRequest {
-  messages: ChatMessage[];
-  page?: PageContext;
-}
-
-// Hard cap on conversation history length; the client trims older turns.
-const MAX_TURNS = 16;
-// Aggregate cap on user-authored bytes per request, to bound prompt-injection surface.
-const MAX_USER_BYTES = 8192;
-// Max length of the current-page URL path sent as a context hint.
-const MAX_PAGE_URL_LENGTH = 256;
-// Max length of the current-page title sent as a context hint.
-const MAX_PAGE_TITLE_LENGTH = 256;
 
 export default {
   /**
@@ -103,64 +73,19 @@ export default {
         },
       });
     }
-    let body: ChatRequest;
-    try {
-      body = await req.json();
-    } catch {
-      return jsonError(400, 'invalid_json', cors);
+    const body_read = await read_json_body(req);
+    if (!body_read.ok) {
+      return jsonError(body_read.status, body_read.error, cors);
     }
-    const validation = validate(body);
-    if (validation) {
-      return jsonError(400, validation, cors);
+    const validation = validate(body_read.value);
+    if (!validation.ok) {
+      return jsonError(400, validation.error, cors);
     }
-    return streamChat(body.messages, body.page ?? null, env, cors);
+    return streamChat(
+      validation.value.messages, validation.value.page ?? null, env, cors,
+    );
   },
 } satisfies ExportedHandler<Env>;
-
-/**
- * Shape-check the request body; returns an error code, or null on success.
- */
-function validate(body: ChatRequest): string | null {
-  if (!body || !Array.isArray(body.messages) || body.messages.length === 0) {
-    return 'messages_required';
-  }
-  if (body.messages.length > MAX_TURNS) {
-    return 'too_many_turns';
-  }
-  let total_user_bytes = 0;
-  for (const m of body.messages) {
-    if (m.role !== 'user' && m.role !== 'assistant') {
-      return 'bad_role';
-    }
-    if (typeof m.content !== 'string') {
-      return 'bad_content';
-    }
-    if (m.role === 'user') {
-      total_user_bytes += new TextEncoder().encode(m.content).length;
-    }
-  }
-  if (total_user_bytes > MAX_USER_BYTES) {
-    return 'user_content_too_large';
-  }
-  if (body.messages.at(-1)?.role !== 'user') {
-    return 'last_turn_must_be_user'; // Anthropic requirement
-  }
-  if (body.page !== undefined) {
-    if (typeof body.page !== 'object' || body.page === null) {
-      return 'bad_page';
-    }
-    if (typeof body.page.url !== 'string' || typeof body.page.title !== 'string') {
-      return 'bad_page';
-    }
-    if (!body.page.url.startsWith('/') || body.page.url.length > MAX_PAGE_URL_LENGTH) {
-      return 'bad_page_url';
-    }
-    if (body.page.title.length > MAX_PAGE_TITLE_LENGTH) {
-      return 'bad_page_title';
-    }
-  }
-  return null;
-}
 
 /**
  * Render the page-context hint as a short instruction the AI can act on.
