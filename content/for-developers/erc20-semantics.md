@@ -6,7 +6,7 @@ XPower Banq's Position contracts implement ERC20, but the Borrow Position invert
 
 Behaviour matches OpenZeppelin's reference ERC20, with the following additions:
 
-- **Index-aware balances.** `balanceOf(account)` returns principal × (current_index / account_index). Balance grows with interest accrual.
+- **Stored balance vs live total.** `balanceOf(account)` returns the stored ERC20 principal balance (including interest already materialized on the account's last accruing touch); `balanceOf`, `totalSupply`, `transfer`, `approve`, and `allowance` operate on that stored balance. `totalOf(account)` returns the live index-aware supply claim — stored principal projected forward with all interest accrued to the query timestamp. Use `totalOf` for live value, health, and UI; it grows continuously without per-user updates.
 - **Proportional lock transfer.** `transfer` and `transferFrom` move the lock fraction proportionally.
 - **Health check on sender.** If the sender has any debt, post-transfer H must be ≥ 100%.
 
@@ -14,7 +14,7 @@ Behaviour matches OpenZeppelin's reference ERC20, with the following additions:
 
 Inverted direction. The semantics:
 
-- `balanceOf(account)` returns the account's *debt* — what they owe.
+- `balanceOf(account)` returns the stored borrow principal (debt materialized so far); `totalOf(account)` returns the account's *live debt* including all accrued interest — what they owe.
 - `transfer(from, amount)` moves debt **from** `from` to **the caller**. The caller's debt increases. The source's debt decreases. The naming is unusual: think of it as "I'm pulling debt from you."
 - `transferFrom(from, to, amount)` moves debt from `from` to `to`. Both parties must approve.
 - **Health check on receiver.** Post-transfer, the debt receiver must have H ≥ 100%.
@@ -30,7 +30,8 @@ Because debt has inverted utility. Pushing debt from sender to receiver harms th
 ### Read your supply
 
 ```solidity
-uint256 myBalance = supplyPosition.balanceOf(msg.sender);
+uint256 mySupply = supplyPosition.totalOf(msg.sender); // live claim incl. accrued interest
+uint256 myPrincipal = supplyPosition.balanceOf(msg.sender); // stored ERC20 principal
 ```
 
 ### Transfer your supply
@@ -42,7 +43,8 @@ supplyPosition.transfer(recipient, amount); // standard ERC20 transfer
 ### Read your debt
 
 ```solidity
-uint256 myDebt = borrowPosition.balanceOf(msg.sender);
+uint256 myDebt = borrowPosition.totalOf(msg.sender); // live debt incl. accrued interest
+uint256 myDebtPrincipal = borrowPosition.balanceOf(msg.sender); // stored ERC20 principal
 ```
 
 ### Take on someone else's debt (with approval)

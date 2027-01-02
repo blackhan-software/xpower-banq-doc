@@ -17,7 +17,7 @@ In the same transaction:
 3. Updates the global supply index to capture interest accrued since the last interaction.
 4. If your new balance crosses *from below* one whole token unit to *at-or-above* it for the first time, increments the protocol-wide `largeHolders()` counter by 1 (which slightly tightens *every* user's cap going forward).
 
-The Supply Position ERC20 you receive earns interest continuously. You don't need to claim — your `balanceOf` will grow over time.
+The Supply Position claim earns interest continuously. You don't need to claim — `totalOf(you)` reflects accrued interest continuously, and it materializes into your stored ERC20 `balanceOf` on your next accruing interaction.
 
 ## Fees and slippage
 
@@ -34,7 +34,7 @@ Your maximum supply per operation is capped by the [position cap function](/feat
 
 ## What you can do with your supply position
 
-- **Earn interest passively.** Just hold the tokens. Your balance grows.
+- **Earn interest passively.** Just hold the tokens. Your claim (`totalOf`) grows.
 - **Borrow against it.** Supplied tokens count toward your collateral.
 - **Transfer it.** Send the position tokens to another address; they become the supplier.
 - **Lock it later.** You can lock an existing supply position retroactively. Most users supply unlocked first, then decide whether to lock.
@@ -42,9 +42,7 @@ Your maximum supply per operation is capped by the [position cap function](/feat
 
 ## Reading your balance
 
-`balanceOf(you)` on the Supply Position contract returns your current claim — principal plus accrued interest. It's a view function, free to call.
-
-You can also call `totalOf(you)` for the same value, plus a breakdown into principal and accrued portions.
+`balanceOf(you)` on the Supply Position contract returns your stored ERC20 principal balance (including interest already materialized on your last accruing touch). For your live claim — principal plus all accrued interest at the current moment — call `totalOf(you)`. `totalOf` returns the live total in supply-position units, not a principal/accrued breakdown. Both are view functions, free to call.
 
 ## Where to go next
 

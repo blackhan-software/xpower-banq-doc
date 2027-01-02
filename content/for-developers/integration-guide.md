@@ -15,7 +15,7 @@ For most integrations, the minimum read set is:
 
 - `Pool.healthOf(address user)` — health factor of an account.
 - `Oracle.getQuote(uint256 amount, IERC20 source, IERC20 target)` — mid price of `amount` `source` in units of `target`. Use `getQuotes(...)` for bid/ask. Direct `IFeed.getQuotes` reads return target amounts scaled by `1e18` from v12a onward.
-- `Position.totalOf(address user)` — supply or borrow balance (the index-aware total for a user; standard `balanceOf` is also available on the Position ERC20 surface).
+- `Position.totalOf(address user)` — live index-aware supply claim or borrow debt including accrued interest. Standard ERC20 `balanceOf(address)` exposes the stored principal balance (plus materialized interest) and is what `transfer`/`approve` operate on.
 - `Position.index()` — `(index_log, util_wad, dt)` triple: current log-index, vault utilization, and seconds since the last on-chain reindex. Utilization and interest accrue per side and per token, on the Position contract, not on Pool.
 - `Position.model()` — the position's interest-rate model (per-side, per-token).
 

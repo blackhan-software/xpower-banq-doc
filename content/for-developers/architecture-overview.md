@@ -33,7 +33,7 @@ Two ERC20 contracts per pool token. Each tracks a side of the market.
 - **Supply Position.** Standard ERC20 with proportional lock transfer.
 - **Borrow Position.** Inverted ERC20 with proportional lock transfer. Pool is privileged owner and can bypass approvals during liquidation.
 
-Both maintain a global accumulating index, so balances grow with accrued interest without per-user updates.
+Both maintain a global accumulating index, so live totals (`totalOf`) grow with accrued interest without per-user updates; `balanceOf` holds the stored principal balance.
 
 ## Oracle
 

@@ -56,12 +56,12 @@ See [Health factor](/concepts/health-factor) for the full formula and how to rea
 
 ## How interest accrues
 
-Interest accrues continuously, not per-block or per-transaction. The protocol stores a global **index** that grows over time according to the rate. Your balance is your principal multiplied by the ratio of the current index to the index at the time of your last interaction.
+Interest accrues continuously, not per-block or per-transaction. The protocol stores a global **index** that grows over time according to the rate. Your live claim or debt (`totalOf`) projects your stored principal through the index ratio since your last snapshot; the ERC20 `balanceOf` is the stored principal balance (including interest already materialized on an accruing touch).
 
 This means:
 
-- You don't need to claim interest. Your balance grows automatically.
-- A view function on your position (`totalOf`) returns your balance including accrued interest at the current moment.
+- You don't need to claim interest. Your live balance (`totalOf`) grows automatically.
+- `totalOf(address)` returns your supply claim or borrow debt including accrued interest at the current moment.
 - Each new supply or borrow operation snapshots the index, so subsequent accrual is computed correctly.
 
 Internally, XPower Banq stores the *logarithm* of the index rather than the index itself — this avoids overflow over the protocol's lifetime and improves precision. See [Log-space index](/research/papers/log-space-index) if you're curious.
