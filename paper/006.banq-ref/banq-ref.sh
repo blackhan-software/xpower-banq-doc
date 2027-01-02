@@ -6,11 +6,12 @@
 # reading sibling .aux files; ensure those PDFs are built first or the
 # cross-doc refs will render as "??".
 
-set -e
+set -euo pipefail
 
 cd "$(dirname "$0")/.."
 TEX_FILE="${1-006.banq-ref/banq-ref.tex}"
 
-pdflatex -interaction=nonstopmode -output-directory=006.banq-ref "$TEX_FILE" || true
-pdflatex -interaction=nonstopmode -output-directory=006.banq-ref "$TEX_FILE" || true
+rm -f 006.banq-ref/banq-ref.pdf
+pdflatex -interaction=nonstopmode -output-directory=006.banq-ref "$TEX_FILE"
+pdflatex -interaction=nonstopmode -output-directory=006.banq-ref "$TEX_FILE"
 [ -f 006.banq-ref/banq-ref.pdf ] || { echo "ERROR: banq-ref.pdf not produced"; exit 1; }
