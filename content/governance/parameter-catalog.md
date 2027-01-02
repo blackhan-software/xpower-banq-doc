@@ -38,7 +38,7 @@ Note, that `CAP` *target* management is **not** subject to the usual per cycle c
 | Parameter | Default | Range | Per cycle | Notes |
 |---|---|---|---|---|
 | `FEE_ENTRY` | 0.1% | 0 – 50% | 0.5×–2× | Skim on `depositAssets` |
-| `FEE_EXIT` | 1.0% | 0 – 50% | 0.5×–2× | Skim on `redeemAssets` |
+| `FEE_EXIT` | 0.1% | 0 – 50% | 0.5×–2× | Skim on `redeemAssets` |
 | `POL_FETCHABLE_SHARE` | 0% | 0 – 100% | 0.5×–2× | Max share of accumulated POL surplus that may be fetched (see [protocol-owned liquidity](/features/protocol-owned-liquidity/overview)) |
 
 ## Oracle parameters

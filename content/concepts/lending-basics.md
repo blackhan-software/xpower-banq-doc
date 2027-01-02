@@ -84,7 +84,7 @@ See [Liquidation](/concepts/liquidation) and [Debt-assumption liquidation](/feat
 Two small fees:
 
 - **Entry fee** on supply: default 0.1%. Discourages flash deposits.
-- **Exit fee** on redemption: default 1%. Discourages liquidity cycling.
+- **Exit fee** on redemption: default 0.1%. Discourages liquidity cycling.
 
 There are no other protocol fees on transactions (gas excluded). The interest spread is the protocol's primary revenue.
 

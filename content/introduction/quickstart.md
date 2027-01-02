@@ -64,7 +64,7 @@ If your H drops below 100%, your position can be liquidated. Most users target H
 When you're done:
 
 1. **Settle.** Repay your borrow position. The protocol pulls the owed amount (principal + accrued interest) from your wallet.
-2. **Redeem.** Withdraw your supply. The protocol returns your principal plus accrued interest, minus the exit fee (default 1%).
+2. **Redeem.** Withdraw your supply. The protocol returns your principal plus accrued interest, minus the exit fee (default 0.1%).
 
 For locked positions, only accrued interest can be redeemed before the lock expires; the principal stays put.
 

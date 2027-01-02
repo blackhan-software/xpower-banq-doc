@@ -13,13 +13,13 @@ In the same transaction:
 1. Verifies your post-redeem health factor would still be ≥ 100% (if you have debt). If you have no debt, no health check.
 2. Burns the corresponding Supply Position tokens.
 3. Transfers the underlying tokens from the vault to your wallet.
-4. Deducts the exit fee (default 1%).
+4. Deducts the exit fee (default 0.1%).
 5. Updates the global supply index.
 6. If the burn drops your Supply Position balance back below one whole token unit (when it had been at-or-above), decrements the protocol-wide `largeHolders()` counter on the Supply Position.
 
 ## Fees
 
-- **Exit fee** of 1% by default. Deducted from the redeemed amount before transfer.
+- **Exit fee** of 0.1% by default. Deducted from the redeemed amount before transfer.
 - No slippage.
 
 ## Locked supply
@@ -38,7 +38,7 @@ If you want to fully exit and have outstanding debt, settle the debt first, then
 
 - **Trying to redeem with debt.** If your post-redeem H < 100%, the call reverts. Either settle some debt first, or reduce the redeem amount.
 - **Trying to redeem locked principal.** This reverts. Wait for the lock to expire, or transfer the position.
-- **The exit fee.** It's 1%, deducted on the way out. A 1,000 XPOW supply nets you 990 XPOW on full redemption (plus interest, minus fee).
+- **The exit fee.** It's 0.1%, deducted on the way out. A 1,000 XPOW supply nets 999 XPOW before interest on full redemption (1,000 minus the 0.1% exit fee).
 
 ## Where to go next
 
