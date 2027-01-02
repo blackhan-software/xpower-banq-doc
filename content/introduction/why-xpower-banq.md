@@ -46,7 +46,7 @@ In XPower Banq, the liquidator *takes on the debt and the collateral atomically*
 
 ### Log-space TWAP oracles
 
-Prices are stored as logarithms and smoothed via an exponential moving average. The implementation has a built-in one-refresh delay: a new sample enters the running mean only on the next refresh, which makes single-block manipulation impossible. Sustained manipulation across ~40 refreshes (~80 hours at the two-hour effective cadence) would be required to shift the reported price by 90%.
+Prices are stored as logarithms and smoothed via an exponential moving average. The implementation folds the previous `last` sample into the mean before storing the new observation, so it has a built-in one-refresh delay: a new sample enters the running mean only on the next refresh, which makes single-block manipulation impossible. Sustained manipulation across ~40 folds / ~41 refreshes (~41 hours at the default 1-hour `LIMIT` cadence, including the one-refresh delay) would be required to shift the reported price by 90%.
 
 ## How it compares
 

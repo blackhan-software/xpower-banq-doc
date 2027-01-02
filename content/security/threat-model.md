@@ -27,13 +27,13 @@ Each entry names a threat, the concrete attack it represents, the on-chain defen
 ### T1. Single-block oracle manipulation
 
 - **Attack.** Move an AMM price within one block via flash loan, then liquidate or borrow at the manipulated price.
-- **Defence.** `LIMIT` rate-limit on `Oracle.refresh` blocks two updates within the same window (`OracleSupervised` `LIMIT_ID`); log-space TWAP averages over the EMA half-life so a single observation cannot dominate (`TWAP` `mean = (mean × decay + last × (1−decay))`).
+- **Defence.** `LIMIT` rate-limit on `Oracle.refresh` blocks a second update before the window expires (`OracleSupervised` `LIMIT_ID`, default 1 hour; next call allowed at or after expiry), and `TWAPLib.update` folds the **previous** `last` sample into `mean` before storing the new sample, so the refresh that samples a single-block shock does not move the reported mean; the shock enters with weight `(1 − decay)` on the next refresh only.
 - **Residual risk.** Sustained multi-block manipulation can still drift the TWAP — see [oracle staleness](/risks/oracle-staleness).
 
 ### T2. Multi-block / sustained TWAP manipulation
 
 - **Attack.** Hold an external AMM at a wrong price across many blocks until the EMA tracks it.
-- **Defence.** Bidirectional geomean spread auto-widens when one side becomes thin (`Oracle._relOf`); EMA half-life makes 90% deviation cost ~40 refreshes (~80 hours at the two-hour effective cadence) of capital at the default `DECAY = 0.944`.
+- **Defence.** Bidirectional geomean spread auto-widens when one side becomes thin (`Oracle._relOf`); the 12-fold EMA half-life plus the one-refresh folding delay makes 90% deviation cost ~40 folds / ~41 refreshes (~41 hours at the default 1-hour `LIMIT` cadence) of capital at the default `DECAY = 0.944`.
 - **Residual risk.** Capital-rich attacker with sustained price control still wins eventually; mitigation is governance — narrow `LIMIT`, raise `DECAY`.
 
 ### T3. Flash-loan-funded liquidation spam

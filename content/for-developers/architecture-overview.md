@@ -37,7 +37,7 @@ Both maintain a global accumulating index, so live totals (`totalOf`) grow with 
 
 ## Oracle
 
-Quotes prices and spreads. Implements log-space TWAP smoothing with `α = 0.944` decay (12-hour half-life).
+Quotes prices and spreads. Implements log-space TWAP smoothing with `α = 0.944` decay (12-fold half-life, ~13 h post-shock at the 1-hour `LIMIT` due to the one-refresh delay).
 
 The Oracle:
 

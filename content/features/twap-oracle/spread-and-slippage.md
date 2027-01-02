@@ -19,7 +19,7 @@ The oracle computes both:
 - A smoothed **log-mid-price** (geometric mean).
 - A smoothed **log-spread** (the ratio of bid to ask, in log space).
 
-These are stored separately and updated on each refresh, with the same `α = 0.944` decay.
+These are stored separately and updated on each refresh with the same `α = 0.944` decay. Like the price, each refresh folds the **previous** stored sample into the mean and then stores the new sample in `last`, so the spread also has the one-refresh delay.
 
 The reported bid and ask use an **auto-widening** spread that scales with the notional being quoted. Per `Oracle::_hlfSpread`:
 

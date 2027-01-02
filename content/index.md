@@ -32,7 +32,7 @@ features:
     link: /features/debt-assumption-liquidation/overview
     linkText: Read more
   - title: <i class="bi bi-currency-exchange"></i> Log-Space TWAP Oracle
-    details: Geometric-mean temporal averaging with bidirectional spread computation. One-refresh flash-loan immunity (two ticks at the effective cadence), ~40 refreshes (~80 hours) of sustained manipulation needed for 90% deviation.
+    details: Geometric-mean temporal averaging with bidirectional spread computation. One-refresh delay folds the previous sample on the next refresh (~5.6% weight); ~41 refreshes (~41 hours at the default 1-hour cadence) of sustained manipulation needed for 90% deviation.
     link: /features/twap-oracle/overview
     linkText: Read more
   - title: <i class="bi bi-shield-shaded"></i> Beta-Distributed Caps

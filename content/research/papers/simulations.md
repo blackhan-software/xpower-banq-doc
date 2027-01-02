@@ -27,7 +27,7 @@ Up to 80% reduction in liquidation count at full lock adoption under stress shoc
 
 ### TWAP manipulation
 
-60 Foundry-based scenarios test single-block, sandwich, and sustained manipulation. One-refresh immunity is verified (observed as two ticks under the two-hour effective cadence): no single-block manipulation can affect the reported price.
+60 Foundry-based scenarios test single-block, sandwich, and sustained manipulation. One-refresh delay is verified: the refresh that samples a single-block shock leaves the reported mean unchanged, and that lone sample can enter the mean with weight `(1 − α) ≈ 5.6%` only on the following refresh.
 
 ### Bad-debt Monte Carlo
 

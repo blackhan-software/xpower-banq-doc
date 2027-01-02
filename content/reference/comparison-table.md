@@ -44,7 +44,7 @@ XPower Banq compared with major lending protocols across the dimensions that mat
 |---|---|---|---|---|---|---|
 | Source | Chainlink | Chainlink | Median | Chainlink | Chainlink + AMM | **AMM or Chainlink per pool** |
 | Smoothing | None | None | None | None | TWAP | **Log-space TWAP** |
-| Manipulation immunity | Block-level | Block-level | Block-level | Block-level | TWAP-window | **One-refresh (two ticks at the effective cadence)** |
+| Manipulation immunity | Block-level | Block-level | Block-level | Block-level | TWAP-window | **One-refresh delay (previous sample folded next refresh)** |
 | Bidirectional spread | No | No | No | No | No | **Yes** |
 
 ## Capacity rate-limiting

@@ -45,7 +45,7 @@ Note, that `CAP` *target* management is **not** subject to the usual per cycle c
 
 | Parameter | Default | Range | Per cycle | Notes |
 |---|---|---|---|---|
-| `DECAY` | 0.944 | 0.5 – 1.0 | 0.5×–2× | EWMA decay (the `α` in the math); 12-hour half-life at `LIMIT = 1h` |
+| `DECAY` | 0.944 | 0.5 – 1.0 | 0.5×–2× | EWMA decay (the `α` in the math); 12-fold half-life (~13 h from a sampled shock at `LIMIT = 1h` due to one-refresh delay) |
 | `DELAY` | 14 days | 1w – 3m | 0.5×–2× | Delay before a newly-enlisted feed becomes live |
 | `LEVEL` | per feed | 0 – 64 | 0.5×–2× | PoW difficulty for permissionless `retwap` |
 | `LIMIT` | 1 hour | 1s – 1d | 0.5×–2× | Minimum spacing between two TWAP refreshes |

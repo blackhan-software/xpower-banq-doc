@@ -8,11 +8,11 @@ The classical lending-protocol attack: an attacker uses a flash loan to move a s
 
 XPower Banq is **immune to this class of attack** because:
 
-1. The oracle refreshes at most once per `LIMIT` (default 1 hour).
-2. The new sample, when it does arrive, is weighted by `(1 − α) ≈ 5.6%`.
-3. By the next refresh, the manipulated spot price has reverted (the flash loan has unwound).
+1. The oracle refreshes at most once per `LIMIT` (default 1 hour; the next refresh is allowed at or after the `LIMIT` expiry).
+2. `TWAPLib.update` folds the **previous** `last` sample into `mean`, while the newly sampled observation becomes `last`. The refresh that samples the manipulated price therefore does **not** move the reported mean; on the next refresh that previous sample enters the mean with weight `(1 − α) ≈ 5.6%`.
+3. A flash loan that moves the price for a single block is unwound before the next refresh, so only that one sampled observation can contribute the bounded `(1 − α) ≈ 5.6%` next-refresh shift.
 
-The 60-scenario Foundry test suite in the whitepaper verifies one-refresh immunity (observed as two ticks under the two-hour effective cadence) across diverse manipulation patterns.
+The 60-scenario Foundry test suite in the whitepaper verifies one-refresh immunity across diverse manipulation patterns: the refresh that samples a shock leaves the reported mean unchanged, and a lone manipulated sample contributes at most `(1 − α) ≈ 5.6%` one refresh later.
 
 ## Sandwich attacks
 
@@ -28,9 +28,9 @@ A sufficiently capitalised and patient attacker can sustain a manipulated price 
 
 XPower Banq's defence here is:
 
-1. **The 12-refresh half-life** means meaningful TWAP drift requires many refreshes of sustained manipulation (two hours per refresh at the effective cadence).
-2. **The 90%-deviation threshold** requires ~40 refreshes (~80 hours at the two-hour effective cadence) of sustained manipulation at default settings.
-3. **Cost.** Sustaining a manipulated price across ~40 refreshes (~80 hours), against arbitrageurs, requires very deep capital. The total cost grows as the square of the deviation × time.
+1. **The 12-fold EMA half-life**, plus the one-refresh folding delay, means meaningful TWAP drift requires many refreshes of sustained manipulation: half absorption takes ~13 refreshes (~13 hours at the default 1-hour `LIMIT` cadence).
+2. **The 90%-deviation threshold** requires ~40 folds — ~41 refreshes (~41 hours at the default 1-hour cadence, including the one-refresh delay) — of sustained manipulation at default settings.
+3. **Cost.** Sustaining a manipulated price across ~41 refreshes (~41 hours), against arbitrageurs, requires very deep capital. The total cost grows as the square of the deviation × time.
 
 For tokens with thin natural liquidity, this defence is weaker. The protocol's onboarding guidance recommends using only assets with deep, multi-source price feeds.
 

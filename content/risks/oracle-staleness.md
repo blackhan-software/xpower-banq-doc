@@ -2,18 +2,19 @@
 
 The TWAP oracle smooths prices over time. This is a deliberate security choice — it makes flash-loan manipulation infeasible — but it has a cost.
 
-## The cost: an 18–30 hour blind window (36–60 at the effective cadence)
+## The cost: a ~13–41 hour lag at the default cadence
 
 In a fast price move, the oracle's reported price lags the true market by hours.
 
-For default parameters (HL = 12 refreshes; nominal 1-hour refresh, two-hour effective under the strict `>` cadence):
+For default parameters (`α = 0.944`, a 12-fold EMA half-life; `LIMIT = 1 hour`, with the next refresh allowed at or after expiry):
 
-- **First oracle update after the move:** the new sample enters the EMA with weight `(1 − α) ≈ 5.6%`. The reported price has moved ~5.6% of the way to the new spot.
-- **After ~12 refreshes (~24 hours at the effective cadence):** the reported price is roughly halfway to the new spot (`1 − α¹² ≈ 50%` — the definition of the 12-refresh half-life).
-- **After ~24 hours:** the reported price is ~75% of the way (`1 − α²⁴ ≈ 75%`).
-- **After ~40 refreshes:** the reported price is ~90% of the way (`1 − α⁴⁰ ≈ 90%`) — matching paper 001's "approximately 40 refreshes of sustained manipulation achieves 90% price deviation" (~80 hours at the two-hour effective cadence).
+- **Refresh that first samples the move:** the shock is stored in `last`, but `mean` — and therefore the reported price — does not move. Absorption `A(1) = 0` (one-refresh delay).
+- **Next refresh (~1 hour later):** the previous sample folds into the mean with weight `(1 − α) ≈ 5.6%`, so the reported price has moved ~5.6% of the way to the new spot (`A(2) ≈ 5.6%`).
+- **After ~13 refreshes (~13 hours):** the reported price is roughly halfway to the new spot (`A(13) = 1 − α¹² ≈ 50%`).
+- **After ~25 refreshes (~25 hours):** the reported price is ~75% of the way (`A(25) = 1 − α²⁴ ≈ 75%`).
+- **After ~41 refreshes (~41 hours):** the reported price is ~90% of the way (`1 − α⁴⁰ ≈ 90%`) — matching paper 001's "approximately 40 folds / 41 refreshes of sustained manipulation achieves 90% price deviation" at the default hourly cadence.
 
-So a 30% spot crash takes ~12 refreshes (~24 hours at the effective cadence) to be roughly half-reflected and ~40 refreshes (~80 hours) to be ~90% reflected.
+So a 30% spot crash takes ~13 refreshes (~13 hours at the default 1-hour cadence) to be roughly half-reflected and ~41 refreshes (~41 hours) to be ~90% reflected.
 
 ## What this means for borrowers
 

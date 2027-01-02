@@ -72,7 +72,7 @@ The economics are equivalent to a traditional liquidation, but the capital requi
 These run automatically and you can mostly ignore them:
 
 - **Interest rates** rise as utilization rises, with a sharp slope above the kink at 90% utilization. This pushes utilization back down toward the optimal level.
-- **The oracle** updates at most once per hour, smoothing prices over a 12-hour half-life. Sudden price moves take time to propagate.
+- **The oracle** updates at most once per hour with a one-refresh delay, smoothing prices over a 12-fold half-life (~13 hours from a sampled shock to half absorption). Sudden price moves take time to propagate.
 - **Position caps** rate-limit how fast any one address can grow. New users get a baseline allocation; the cap shrinks as you approach a 1/3 share of the pool.
 - **Governance** parameter changes always pass through the lethargic transition.
 

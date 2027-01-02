@@ -28,7 +28,7 @@ Five things, summarised on one screen:
 - **Lethargic governance.** No parameter can change by more than 2× per month, and changes phase in asymptotically rather than instantly. Catastrophic governance attacks would take half a year of sustained malicious control.
 - **Debt-assumption liquidation.** When you're liquidated, the liquidator *takes on your debt and collateral atomically* rather than paying off your loan in cash. They need collateral headroom, not liquid capital.
 - **Beta-distributed position caps.** The protocol rate-limits how fast any one account can grow. Combined with a √(n+2) divisor, this makes Sybil monopolisation slow and expensive — though not impossible.
-- **Log-space TWAP oracle.** Prices are smoothed geometrically over time, with a built-in one-refresh delay (observed as two ticks under the two-hour effective cadence) that makes flash-loan manipulation infeasible.
+- **Log-space TWAP oracle.** Prices are smoothed geometrically over time, with a built-in one-refresh delay: the refresh that samples a shock does not move the mean, and the next refresh folds that previous sample with ~5.6% weight. This makes flash-loan manipulation infeasible.
 
 ## What it doesn't do
 
@@ -36,7 +36,7 @@ XPower Banq is honest about its limits — see the [Risks](/risks/overview) sect
 
 - The smart contracts have **not yet been formally verified**.
 - The Sybil mechanism is **rate-limiting**, not Sybil-prevention. A patient attacker with capital can still accumulate.
-- During a real crash, the oracle can be **18–30 hours blind** to true prices (36–60 hours at the two-hour effective cadence). The over-collateralisation buffer is sized for this — but at the most aggressive LTV settings, tail-event bad debt is bounded but non-zero.
+- During a real crash, the oracle lags true prices by roughly **13 hours to reflect half of the move and ~41 hours to reflect 90%** at the default 1-hour refresh cadence. The over-collateralisation buffer is sized for this — but at the most aggressive LTV settings, tail-event bad debt is bounded but non-zero.
 - At full lock adoption, **protocol margin approaches zero**.
 
 ## Where to go next

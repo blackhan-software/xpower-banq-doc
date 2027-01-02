@@ -16,7 +16,7 @@ Where a term names a governable parameter, contract, or feature, the entry links
 
 **Annualised Rate ($r_{\text{annual}}$).** The interest rate expressed per year in WAD. Converted to per-period yield via $r_{\text{annual}} \times \Delta t / \text{year}$.
 
-**$\alpha$ †.** EMA decay parameter of the [log-space TWAP oracle](/parameters/oracle-parameters). Governs tracking speed: $\alpha = 0.5^{1/\text{HL}}$ where HL is the half-life in refreshes. Default $\alpha \approx 0.944$ (12 refreshes; with the nominal 1-hour refresh interval enforced by `PowLimited(1 hours)` in `Oracle`, this is a 12-hour half-life nominally, 24 hours at the two-hour effective cadence). Stored on-chain as the `DECAY` parameter.
+**$\alpha$ †.** EMA decay parameter of the [log-space TWAP oracle](/parameters/oracle-parameters). Governs tracking speed: $\alpha = 0.5^{1/\text{HL}}$ where HL is the half-life in EMA folds. Default $\alpha \approx 0.944$ (12 folds; at the default 1-hour `LIMIT` cadence, 12 hourly folds span ~12 hours, and ~13 hours elapse from a sampled shock to 50% absorption once the one-refresh delay is included). Stored on-chain as the `DECAY` parameter.
 
 **AMM.** Automated Market Maker — decentralized exchange architecture using liquidity pools and mathematical formulas for price discovery.
 
@@ -140,7 +140,7 @@ Where a term names a governable parameter, contract, or feature, the entry links
 
 **$H_0$ †.** Initial health factor of a position: $H_0 = (\text{supply} \times w_s) / (\text{borrow} \times w_b)$. Liquidation triggers when the oracle-observed health $H_{\text{oracle}} < 100\%$.
 
-**Half-Life.** Time for EMA weight to decay to 50%; determines TWAP responsiveness to new price observations.
+**Half-Life.** Time/refresh count for EMA weight to decay to 50%; determines TWAP responsiveness to new price observations. At the default 12-fold half-life and 1-hour `LIMIT`, half of a sampled shock is absorbed after ~13 refreshes (~13 hours) because of the one-refresh folding delay.
 
 **Hash Rate.** Computational power for PoW puzzle solving, measured in hashes per second; determines solve time.
 

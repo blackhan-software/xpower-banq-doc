@@ -90,7 +90,7 @@ Three concrete strategies:
 2. **Top up collateral when H drops.** Supply more, or settle some debt.
 3. **Set alerts.** Off-chain monitoring tools can ping you when H falls below a threshold of your choosing.
 
-The protocol does not auto-liquidate based on oracle staleness — there's a 12-hour TWAP half-life and a one-hour refresh interval, so the oracle responds slowly to genuine price moves. This works in your favour: a flash crash that recovers won't liquidate you, but a sustained crash will. See [Oracle staleness](/risks/oracle-staleness).
+The protocol does not auto-liquidate based on oracle staleness — there's a 12-fold TWAP half-life (~13 hours from a sampled shock to half absorption with the one-refresh delay) and a one-hour refresh interval, so the oracle responds slowly to genuine price moves. This works in your favour: a flash crash that recovers won't liquidate you, but a sustained crash will. See [Oracle staleness](/risks/oracle-staleness).
 
 ## Bad debt
 

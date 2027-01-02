@@ -87,8 +87,8 @@ These bound the worst case even after compounding 2× multiplicatively across cy
 | Defence | Mechanism | Reference |
 |---|---|---|
 | **Refresh rate-limit (`LIMIT`)** | `Oracle.retwap` is `limited(LIMIT_ID, ...)` so two refreshes within the limit window revert | `Oracle`, `OracleSupervised` `LIMIT_ID` |
-| **Log-space TWAP** | EMA in log₂ space: $\text{mean} = (\text{mean} \times \alpha + \text{last} \times (1-\alpha)) / 10^{18}$ — geometric mean of past observations | `TWAP` library |
-| **One-refresh immunity** (two ticks at the effective cadence) | `mean` only updates if the *new* observation has a strictly later timestamp than `last` (`utc_ > utcOf(last)`); a single block cannot move both `last` and `mean` | `TWAP` library |
+| **Log-space TWAP** | EMA in log₂ space: $\text{mean} = (\text{mean} \times \alpha + \text{last}_{\text{prev}} \times (1-\alpha)) / 10^{18}$ — geometric mean of past observations | `TWAP` library |
+| **One-refresh delay** | On a later timestamp, `TWAPLib.update` folds the **previous** `last` sample into `mean` and then stores the new observation as `last`; the refresh that samples a shock leaves `mean` unchanged, and the shock enters with weight `(1 − α)` on the next refresh | `TWAP` library |
 | **Bidirectional geomean spread** | $\text{rel} = \log_2((s_{2t}+1)(s_{t2s}+1))/2$ — geometric mean of forward and reverse AMM spreads; widens automatically when one side becomes thin | `Oracle._relOf` |
 | **Feed enlist delay (`DELAY`)** | Two-phase `delayed` enlist; 1 week to 3 months observable window before a new feed becomes live | `Oracle` enlist path; `OracleSupervised` `DELAY_ID` |
 | **PoW on `retwap` (`LEVEL`)** | Permissionless callers must satisfy a leading-zero-bits puzzle | `Oracle`; difficulty from `LEVEL_ID` |
