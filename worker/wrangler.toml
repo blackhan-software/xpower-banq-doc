@@ -27,8 +27,10 @@ ALLOWED_ORIGINS = "https://www.xpowerbanq.com,http://localhost:5174"  # CORS all
 binding = "RATELIMIT"                            # env.RATELIMIT inside the Worker
 id = "52de5effcaf440459e67de5ab718b712"          # KV namespace ID (account-scoped)
 
-# Regenerate the bundled corpus on deploy; `--if-missing` avoids a watcher loop in dev.
-# Manual refresh: `npm run ai-corpus` from the repo root.
+# Regenerate the bundled corpus on deploy; `--if-missing` skips only when all
+# generated outputs exist AND match the input fingerprint manifest written under
+# worker/.wrangler/ (gitignored), avoiding both stale local builds and a watcher
+# loop in dev. Manual refresh: `npm run ai-corpus` from the repo root.
 [build]
 command = "node ../scripts/ai-corpus/index.mjs --if-missing"
 

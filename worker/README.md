@@ -143,7 +143,12 @@ npm run dev                         # http://localhost:8787
 ```
 
 `wrangler dev` runs the `[build]` step, which regenerates `source/ai-corpus.md`
-from the current `content/` tree.
+from the current `content/` tree whenever its inputs are stale. The
+`--if-missing` flag skips only if all generated artifacts exist **and** their
+recorded SHA-256 freshness fingerprint matches the current content Markdown,
+`scripts/ai-corpus/` sources, and `BANQ_WWW_URL`. The fingerprint manifest lives
+at the gitignored `worker/.wrangler/ai-corpus-manifest.json`; deleting it or
+changing any input triggers a full rebuild on the next dev/deploy run.
 
 ## Deployment
 
