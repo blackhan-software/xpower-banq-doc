@@ -23,14 +23,14 @@ All of these are view functions — no gas, no state change.
 
 ## Required writes
 
-For active integration (signatures from the `Pool` interface):
+For active integration (signatures from the `Pool` interface; `time` is the `uint40` seconds type, and `delta` is a lock-term offset where `0` means no lock and `type(time).max` means permanent):
 
-- `Pool.supply(IERC20 token, uint256 amount)` — supply. Overload `supply(address user, IERC20 token, uint256 amount, uint256 dt_term)` opens a locked position in one call.
-- `Pool.borrow(IERC20 token, uint256 assets)` — borrow. Overloads accept `dt_term` and an `(IFlash flash, bytes data)` tail for flash-loan-backed borrows.
+- `Pool.supply(IERC20 token, uint256 assets)` — supply. Overload `supply(address user, IERC20 token, uint256 assets, time delta)` opens a locked position in one call.
+- `Pool.borrow(IERC20 token, uint256 assets)` — borrow. Overloads are `borrow(IERC20 token, uint256 assets, time delta)` and `borrow(address user, IERC20 token, uint256 assets, time delta, IFlash flash, bytes data)` for flash-loan-backed borrows.
 - `Pool.settle(IERC20 token, uint256 assets)` — repay.
 - `Pool.redeem(IERC20 token, uint256 assets)` — withdraw.
-- `Pool.lockSupply(IERC20 token, uint256 amount, uint256 dt_term)` / `Pool.lockBorrow(...)` — lock an existing supply or borrow position retroactively. `dt_term` is a seconds offset; pass `type(uint256).max` for a permanent lock.
-- `Pool.rollSupply(IERC20 token, uint256 amount, uint256 dt_term)` / `Pool.rollBorrow(...)` — roll locked tokens from earlier slots into a later target slot.
+- `Pool.lockSupply(IERC20 token, uint256 amount, time delta)` / `Pool.lockBorrow(...)` — lock an existing supply or borrow position retroactively. `delta` is a seconds offset; pass `type(time).max` (`type(uint40).max`) for a permanent lock.
+- `Pool.rollSupply(IERC20 token, uint256 amount, time delta)` / `Pool.rollBorrow(...)` — roll locked tokens from earlier slots into a later target slot.
 - `Pool.square(address user, address victim, uint8 partial_exp)` — role-gated liquidation. The public `liquidate(victim, partial_exp)` wrapper is available behind the PoW gate, but only when the pool address itself holds its own `POOL_SQUARE_ROLE` (the `liquidate()` body ends with `this.square(...)`, so the role check applies to the pool). Granting/revoking that role from the pool toggles permissionless liquidations on/off **for that pool** (roles are per-pool).
 
 All writes require ERC20 approvals where the protocol pulls tokens from your contract.
@@ -45,16 +45,16 @@ For positions you receive as ERC20s (Supply, Borrow), you can transfer them like
 
 Listen to (signatures match the `Pool` interface — see [Events and indexing](/for-developers/events-and-indexing) for the full listing):
 
-- `Supply(user, token, amount, dt_term)`
-- `Borrow(user, token, assets, dt_term, flash, data)`
-- `Settle(user, token, assets)`
-- `Redeem(user, token, assets)`
+- `Supply(user, token, assets, amount, delta)`
+- `Borrow(user, token, assets, amount, delta, flash, data)`
+- `Settle(user, token, assets, amount)`
+- `Redeem(user, token, assets, amount)`
 - `Liquidate(user, victim, partial_exp)` — `user` is the liquidator (caller).
-- `LockSupply(user, token, amount, dt_term)` / `LockBorrow(user, token, amount, dt_term)`
-- `RollSupply(user, token, rolled, dt_term)` / `RollBorrow(user, token, rolled, dt_term)`
-- `Target(id, value, dt)` — emitted from the parameterised-governance contract on each parameter change (no separate propose/commit/veto).
+- `LockSupply(user, token, amount, delta)` / `LockBorrow(user, token, amount, delta)`
+- `RollSupply(user, token, rolled, delta)` / `RollBorrow(user, token, rolled, delta)`
+- `Target(id, value, delta)` — emitted from the parameterised-governance contract on each parameter change (no separate propose/commit/veto).
 
-Each event indexes `user` and (where applicable) `token` so you can filter per-account or per-asset.
+`assets` and `amount` differ by the vault fee and rounding: on `Supply`/`Settle` the event records `assets` supplied/settled and `amount` minted or deposited net of the entry fee; on `Borrow`/`Redeem` it records `assets` minted/burned and `amount` delivered to the user net of the exit fee. `delta` is a `time` (uint40 seconds) lock offset: `0` means no lock and `type(time).max` means permanent. Each event indexes `user` and (where applicable) `token` so you can filter per-account or per-asset.
 
 ## Common mistakes
 

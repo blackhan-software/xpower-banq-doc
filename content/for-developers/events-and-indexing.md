@@ -2,21 +2,25 @@
 
 XPower Banq emits events for every state-changing operation. This page lists the canonical events and their fields, mirroring the on-chain interfaces.
 
+In the signatures below, `time` is the protocol's `uint40` seconds type (from the `Time` library). Lock offsets and transition durations use it: `0` means "no lock / instant", and `type(time).max` (`type(uint40).max`) is the permanent-lock sentinel.
+
 ## Pool events
 
 ```solidity
 event Supply(
   address indexed user,
   IERC20 indexed token,
+  uint256 assets,
   uint256 amount,
-  uint256 dt_term
+  time delta
 );
 
 event Borrow(
   address indexed user,
   IERC20 indexed token,
   uint256 assets,
-  uint256 dt_term,
+  uint256 amount,
+  time delta,
   IFlash flash,
   bytes data
 );
@@ -24,13 +28,15 @@ event Borrow(
 event Settle(
   address indexed user,
   IERC20 indexed token,
-  uint256 assets
+  uint256 assets,
+  uint256 amount
 );
 
 event Redeem(
   address indexed user,
   IERC20 indexed token,
-  uint256 assets
+  uint256 assets,
+  uint256 amount
 );
 
 event Liquidate(
@@ -43,32 +49,34 @@ event LockSupply(
   address indexed user,
   IERC20 indexed token,
   uint256 amount,
-  uint256 dt_term
+  time delta
 );
 
 event LockBorrow(
   address indexed user,
   IERC20 indexed token,
   uint256 amount,
-  uint256 dt_term
+  time delta
 );
 
 event RollSupply(
   address indexed user,
   IERC20 indexed token,
   uint256 rolled,
-  uint256 dt_term
+  time delta
 );
 
 event RollBorrow(
   address indexed user,
   IERC20 indexed token,
   uint256 rolled,
-  uint256 dt_term
+  time delta
 );
 ```
 
-`dt_term` is a time offset in seconds — `0` means "no lock", `type(uint256).max` means "permanent". `user` in `Liquidate` is the liquidator (caller); `victim` is the under-water borrower.
+For `Supply`, `assets` is the token amount supplied and `amount` is the supply-position amount minted net of the vault entry fee (rounding included), so `assets - amount` is the fee. For `Borrow`, `assets` is the borrow-position amount minted (debt created) and `amount` is the asset amount delivered to the user net of the vault exit fee. For `Redeem`, `assets` is the supply-position amount burned (resolved from any max sentinel) and `amount` is the asset amount returned to the user net of the exit fee. For `Settle`, `assets` is the borrow-position amount burned and `amount` is the asset amount deposited into the vault net of the entry fee.
+
+`delta` is a lock-term offset in seconds: `0` means "no lock", and `type(time).max` means "permanent". `user` in `Liquidate` is the liquidator (caller); `victim` is the under-water borrower.
 
 The flash-loan variant of `Borrow` populates `flash` with the loan callback contract and `data` with the forwarded calldata. For plain borrows these are the zero address and empty bytes.
 
@@ -91,13 +99,13 @@ These are emitted on protocol-administration paths (cap changes, token enlistmen
 event CapSupply(
   IERC20 indexed token,
   uint256 limit,
-  uint256 dt
+  time delta
 );
 
 event CapBorrow(
   IERC20 indexed token,
   uint256 limit,
-  uint256 dt
+  time delta
 );
 
 event Enlist(
@@ -110,11 +118,11 @@ event Enlist(
 event Enwrap(
   IERC20 indexed token,
   IWPosition wrapper,
-  uint256 duration
+  time delta
 );
 ```
 
-`CapSupply` / `CapBorrow` fire when governance changes the per-pool supply or borrow cap on a token (with a transition `dt`). `Enlist` fires once per token, when it's first listed into the pool with its vault, weights, and rate-limit. `Enwrap` fires when an `ERC4626` wrapper is bound to a position for the given duration. Note that the Pool-side `Enlist` is distinct from the Oracle-side `Enlist` below — they are separate events on separate contracts with different field shapes.
+`CapSupply` / `CapBorrow` fire when governance changes the per-pool supply or borrow cap on a token (with a transition `delta`). `Enlist` fires once per token, when it's first listed into the pool with its vault, weights, and rate-limit. `Enwrap` fires when an `ERC4626` wrapper is bound to a position for the given `delta`. Note that the Pool-side `Enlist` is distinct from the Oracle-side `Enlist` below — they are separate events on separate contracts with different field shapes.
 
 ## Position events (standard ERC20 + reindex)
 
@@ -134,11 +142,11 @@ event Approval(
 event Reindex(
   uint256 index_log,
   uint256 util_wad,
-  uint256 timestamp
+  uint256 stamp
 );
 ```
 
-`Transfer` and `Approval` are the standard OpenZeppelin ERC20 events. `Reindex` is emitted when a position advances its log-space interest index (rate-limited to once per minute).
+`Transfer` and `Approval` are the standard OpenZeppelin ERC20 events. `Reindex` is emitted when a position advances its log-space interest index (rate-limited to once per minute); `index_log` is the new WAD log-space index, `util_wad` is the vault utilization used for the update, and `stamp` is the time at which the index was advanced.
 
 ## Oracle events
 
@@ -147,17 +155,24 @@ event Enlist(
   IERC20 indexed source,
   IERC20 indexed target,
   IFeed feed,
-  uint256 dt
+  time delta
 );
+
+struct Tick {
+  time stamp;
+  uint136 price;
+  uint64 spread;
+  uint16 s2t_decimals;
+}
 
 event Refresh(
   IERC20 indexed source,
   IERC20 indexed target,
-  uint256 quote
+  Tick tick
 );
 ```
 
-`Enlist` is emitted when a price feed for a `source → target` pair is added (with refresh window `dt`). `Refresh` is emitted on each TWAP-window refresh of an enlisted pair.
+`Enlist` is emitted when a price feed for a `source → target` pair is added (with feed-replacement delay `delta`). `Refresh` is emitted on each TWAP-window refresh of an enlisted pair. Its `tick` is the **linear-space mean tick** cached by the oracle: `stamp` is the refresh timestamp, `price` is the WAD whole-token mean price (converted from the log-space EWMA mean), `spread` is the linear mean spread, and `s2t_decimals` packs the source and target decimals as `(dec_source << 8) | dec_target`. It is not a raw spot quote or the newest single sample.
 
 ## Acma events
 
@@ -177,11 +192,11 @@ Parameter changes flow through a single event:
 event Target(
   uint256 indexed id,
   uint256 value,
-  uint256 dt
+  time delta
 );
 ```
 
-`id` identifies the parameter, `value` is the new target, and `dt` is the duration of the linear transition window. There are no separate propose / commit / veto events — `Target` is emitted once per parameterised change and the on-chain saturator handles the gradual transition. See [Transition curves](/features/lethargic-governance/transition-curves).
+`id` identifies the parameter, `value` is the new target, and `delta` is the duration of the linear transition window. There are no separate propose / commit / veto events — `Target` is emitted once per parameterised change and the on-chain saturator handles the gradual transition. See [Transition curves](/features/lethargic-governance/transition-curves).
 
 ## Indexing strategies
 
